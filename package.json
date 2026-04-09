@@ -1,0 +1,49 @@
+{
+  "name": "skelkit",
+  "version": "1.1.1",
+  "description": "Zero-config automatic skeleton loading for any frontend. Just add data attributes and your UI gets beautiful shimmer placeholders.",
+  "main": "dist/skelkit.cjs.js",
+  "module": "dist/skelkit.esm.js",
+  "browser": "dist/skelkit.umd.js",
+  "unpkg": "dist/skelkit.umd.js",
+  "jsdelivr": "dist/skelkit.umd.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "rollup -c",
+    "dev": "rollup -c -w",
+    "demo": "npx -y serve demo",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "skeleton",
+    "loading",
+    "skeleton-loading",
+    "placeholder",
+    "shimmer",
+    "content-loader",
+    "ui",
+    "ux",
+    "vanilla-js",
+    "auto-skeleton",
+    "zero-config",
+    "css",
+    "html"
+  ],
+  "author": "divyanshugupta0",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/divyanshugupta0/skelkit"
+  },
+  "homepage": "https://github.com/divyanshugupta0/skelkit#readme",
+  "devDependencies": {
+    "@rollup/plugin-terser": "^0.4.4",
+    "rollup": "^4.24.0",
+    "rollup-plugin-postcss": "^4.0.2",
+    "cssnano": "^7.0.0"
+  }
+}

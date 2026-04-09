@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SkelKit — Skeleton Loading Demo</title>
+  <link rel="stylesheet" href="../dist/skelkit.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* ── Hero ── */
+    .hero { text-align: center; margin-bottom: 60px; }
+    .hero h1 {
+      font-size: 3rem; font-weight: 800;
+      background: linear-gradient(135deg, #818cf8, #c084fc, #f472b6);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; margin-bottom: 12px;
+    }
+    .hero p {
+      font-size: 1.1rem; color: #94a3b8; max-width: 560px;
+      margin: 0 auto 28px; line-height: 1.6;
+    }
+
+    .btn {
+      display: inline-block; padding: 12px 24px; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none;
+      transition: all 0.25s ease; margin: 5px; font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px); box-shadow: 0 8px 25px rgba(99,102,241,0.4);
+    }
+    .btn-secondary {
+      background: #1e293b; color: #cbd5e1; border: 1px solid #334155;
+    }
+    .btn-secondary:hover { background: #334155; transform: translateY(-2px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none !important; }
+
+    /* ── Section ── */
+    .section { margin-bottom: 56px; }
+    .section-title {
+      font-size: 1.25rem; font-weight: 700; margin-bottom: 4px; color: #c084fc;
+    }
+    .section-desc {
+      color: #64748b; font-size: 0.88rem; margin-bottom: 18px; line-height: 1.5;
+    }
+    .badge {
+      display: inline-block; font-family: 'Fira Code', monospace;
+      background: #1e293b; color: #a78bfa; padding: 2px 8px;
+      border-radius: 4px; font-size: 0.8rem;
+    }
+    .badge-green {
+      background: #064e3b; color: #6ee7b7;
+    }
+
+    /* ── Status badge ── */
+    .status-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #1e293b; padding: 8px 16px; border-radius: 20px;
+      font-size: 0.85rem; font-weight: 500; margin-bottom: 20px;
+      border: 1px solid #334155;
+    }
+    .status-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .status-dot.loading { background: #f59e0b; animation: blink 1.5s infinite; }
+    .status-dot.loaded { background: #22c55e; animation: none; }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+    /* ── Demo grids ── */
+    .grid-3 {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 20px;
+    }
+    .card {
+      background: #1e293b; border-radius: 14px; padding: 20px;
+      border: 1px solid #334155; overflow: hidden;
+    }
+
+    /* ── Profile card ── */
+    .profile-card {
+      display: flex; align-items: center; gap: 14px;
+      background: #1e293b; border-radius: 14px; padding: 20px;
+      border: 1px solid #334155;
+    }
+    .profile-card img {
+      width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+    }
+    .profile-info h3 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+    .profile-info p { font-size: 0.82rem; color: #94a3b8; }
+
+    /* ── Skeleton placeholder dims ── */
+    .sk-avatar { width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0; }
+    .sk-name { height: 16px; width: 120px; border-radius: 4px; margin-bottom: 8px; }
+    .sk-role { height: 12px; width: 80px; border-radius: 4px; }
+    .sk-img { width: 100%; height: 160px; border-radius: 10px; margin-bottom: 14px; }
+    .sk-title { height: 18px; width: 70%; border-radius: 4px; margin-bottom: 10px; }
+    .sk-text { height: 12px; width: 100%; border-radius: 4px; margin-bottom: 6px; }
+    .sk-text-s { height: 12px; width: 55%; border-radius: 4px; }
+    .sk-btn { height: 38px; width: 110px; border-radius: 8px; margin-top: 14px; }
+    .sk-thumb { width: 48px; height: 48px; border-radius: 8px; flex-shrink: 0; }
+    .sk-lline { height: 12px; border-radius: 4px; margin-bottom: 8px; }
+    .sk-lline-s { height: 12px; width: 60%; border-radius: 4px; }
+
+    /* ── Real card after load ── */
+    .real-card img {
+      width: 100%; height: 160px; object-fit: cover; border-radius: 10px; margin-bottom: 14px;
+    }
+    .real-card h3 { font-size: 1.05rem; font-weight: 600; margin-bottom: 8px; }
+    .real-card p { font-size: 0.85rem; color: #94a3b8; line-height: 1.5; margin-bottom: 14px; }
+    .real-card .tag {
+      display: inline-block; background: linear-gradient(135deg,#6366f1,#8b5cf6);
+      color: #fff; padding: 8px 18px; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+    }
+
+    /* ── List ── */
+    .demo-list { display: flex; flex-direction: column; gap: 14px; max-width: 550px; }
+    .list-item {
+      display: flex; align-items: center; gap: 14px;
+      background: #1e293b; border-radius: 12px; padding: 16px; border: 1px solid #334155;
+    }
+    .list-item img {
+      width: 48px; height: 48px; border-radius: 8px; object-fit: cover; flex-shrink: 0;
+    }
+    .list-info h4 { font-size: 0.92rem; font-weight: 600; margin-bottom: 4px; }
+    .list-info p { font-size: 0.8rem; color: #64748b; }
+
+    /* ── JS-mode container ── */
+    .js-demo-box {
+      background: #1e293b; border-radius: 14px; padding: 24px;
+      border: 1px solid #334155; min-height: 100px;
+    }
+    .js-demo-box.with-flex {
+      display: flex; align-items: center; gap: 16px;
+    }
+
+    /* ── Auto demo ── */
+    .auto-demo-box {
+      width: 100%; height: 120px; border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .auto-demo-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 1px solid #334155;
+    }
+
+    /* ── Colors demo ── */
+    .color-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 16px;
+    }
+    .color-sample {
+      border-radius: 14px; padding: 20px; border: 1px solid #334155; min-height: 120px;
+    }
+    .color-sample h4 {
+      font-size: 0.82rem; color: #94a3b8; margin-bottom: 14px; font-weight: 600;
+    }
+    .color-bar { height: 14px; border-radius: 4px; margin-bottom: 10px; }
+    .color-bar-short { height: 14px; width: 65%; border-radius: 4px; }
+
+    /* ── Animation comparison ── */
+    .anim-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .anim-card {
+      background: #1e293b; border-radius: 14px; padding: 24px;
+      border: 1px solid #334155; text-align: center;
+    }
+    .anim-card h3 { font-size: 0.9rem; color: #94a3b8; margin-bottom: 16px; }
+    .anim-bar { height: 14px; border-radius: 4px; margin-bottom: 10px; }
+    .anim-bar-short { height: 14px; width: 65%; border-radius: 4px; }
+
+    /* ── Code block ── */
+    .code-block {
+      background: #0d1117; border: 1px solid #21262d; border-radius: 10px;
+      padding: 16px 20px; font-family: 'Fira Code', 'Cascadia Code', monospace;
+      font-size: 0.82rem; line-height: 1.7; color: #c9d1d9; overflow-x: auto;
+      margin-top: 12px; white-space: pre;
+    }
+    .code-block .kw { color: #ff7b72; }
+    .code-block .fn { color: #d2a8ff; }
+    .code-block .str { color: #a5d6ff; }
+    .code-block .cmt { color: #8b949e; }
+
+    @media (max-width: 640px) {
+      .hero h1 { font-size: 2rem; }
+      .anim-grid, .grid-3, .color-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ═══════ HERO ═══════ -->
+  <div class="hero">
+    <h1>SkelKit</h1>
+    <p>Zero-config skeleton loading for any frontend. Use HTML attributes <em>or</em> control everything from JavaScript. Custom colors, animations, shapes — all built in.</p>
+    <button class="btn btn-primary" id="btn-load" onclick="simulateLoad()">▶ Simulate Data Load</button>
+    <button class="btn btn-secondary" onclick="location.reload()">↺ Reset</button>
+    <br><br>
+    <div class="status-badge">
+      <span class="status-dot loading" id="status-dot"></span>
+      <span id="status-text">Showing skeletons… click to load data</span>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 1 — HTML MODE: Profiles ═══════ -->
+  <div class="section">
+    <h2 class="section-title">① HTML Mode — Profile Cards</h2>
+    <p class="section-desc">
+      Just add <span class="badge">data-skelkit="circle"</span> and <span class="badge">data-skelkit="rect"</span> to your HTML. No JS needed to show skeletons.
+    </p>
+    <div class="grid-3" id="profiles-grid">
+      <div class="profile-card" id="profile-0">
+        <div class="sk-avatar" data-skelkit="circle"></div>
+        <div>
+          <div class="sk-name" data-skelkit="rect"></div>
+          <div class="sk-role" data-skelkit="rect"></div>
+        </div>
+      </div>
+      <div class="profile-card" id="profile-1">
+        <div class="sk-avatar" data-skelkit="circle"></div>
+        <div>
+          <div class="sk-name" data-skelkit="rect"></div>
+          <div class="sk-role" data-skelkit="rect"></div>
+        </div>
+      </div>
+      <div class="profile-card" id="profile-2">
+        <div class="sk-avatar" data-skelkit="circle"></div>
+        <div>
+          <div class="sk-name" data-skelkit="rect"></div>
+          <div class="sk-role" data-skelkit="rect"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 2 — HTML MODE: Content Cards ═══════ -->
+  <div class="section">
+    <h2 class="section-title">② HTML Mode — Content Cards</h2>
+    <p class="section-desc">Compose <span class="badge">data-skelkit="rect"</span> elements to match any card layout.</p>
+    <div class="grid-3" id="cards-grid">
+      <div class="card" id="card-0">
+        <div class="sk-img" data-skelkit="rect"></div>
+        <div class="sk-title" data-skelkit="rect"></div>
+        <div class="sk-text" data-skelkit="rect"></div>
+        <div class="sk-text-s" data-skelkit="rect"></div>
+        <div class="sk-btn" data-skelkit="rect"></div>
+      </div>
+      <div class="card" id="card-1">
+        <div class="sk-img" data-skelkit="rect"></div>
+        <div class="sk-title" data-skelkit="rect"></div>
+        <div class="sk-text" data-skelkit="rect"></div>
+        <div class="sk-text-s" data-skelkit="rect"></div>
+        <div class="sk-btn" data-skelkit="rect"></div>
+      </div>
+      <div class="card" id="card-2">
+        <div class="sk-img" data-skelkit="rect"></div>
+        <div class="sk-title" data-skelkit="rect"></div>
+        <div class="sk-text" data-skelkit="rect"></div>
+        <div class="sk-text-s" data-skelkit="rect"></div>
+        <div class="sk-btn" data-skelkit="rect"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 3 — CHAINABLE: SkelKit.select() ═══════ -->
+  <div class="section">
+    <h2 class="section-title">③ Chainable API — <code style="color:#a78bfa">SkelKit.select()</code></h2>
+    <p class="section-desc">
+      The easiest way to use SkelKit from JavaScript. Chain methods — no big config objects.
+      <span class="badge badge-green">NEW</span>
+    </p>
+    <div class="grid-3" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+      <div class="js-demo-box with-flex">
+        <div id="chain-avatar"></div>
+        <div style="flex:1">
+          <div id="chain-name" style="margin-bottom:8px"></div>
+          <div id="chain-role"></div>
+        </div>
+      </div>
+      <div class="js-demo-box with-flex">
+        <div id="chain-avatar2"></div>
+        <div style="flex:1">
+          <div id="chain-name2" style="margin-bottom:8px"></div>
+          <div id="chain-role2"></div>
+        </div>
+      </div>
+      <div class="js-demo-box with-flex">
+        <div id="chain-avatar3"></div>
+        <div style="flex:1">
+          <div id="chain-name3" style="margin-bottom:8px"></div>
+          <div id="chain-role3"></div>
+        </div>
+      </div>
+      <div class="js-demo-box with-flex">
+        <div id="chain-avatar4"></div>
+        <div style="flex:1">
+          <div id="chain-name4" style="margin-bottom:8px"></div>
+          <div id="chain-role4"></div>
+        </div>
+      </div>
+    </div>
+    <div class="code-block"><span class="cmt">// Clean chained calls — no config objects!</span>
+<span class="fn">SkelKit.select</span>(<span class="str">'#avatar'</span>).<span class="fn">circle</span>(<span class="str">'56px'</span>).<span class="fn">pulse</span>().<span class="fn">show</span>();
+<span class="fn">SkelKit.select</span>(<span class="str">'#name'</span>).<span class="fn">size</span>(<span class="str">'140px'</span>, <span class="str">'16px'</span>).<span class="fn">radius</span>(<span class="str">'4px'</span>).<span class="fn">show</span>();
+<span class="fn">SkelKit.select</span>(<span class="str">'#role'</span>).<span class="fn">size</span>(<span class="str">'90px'</span>, <span class="str">'12px'</span>).<span class="fn">radius</span>(<span class="str">'4px'</span>).<span class="fn">show</span>();
+
+<span class="cmt">// Later, when data arrives:</span>
+<span class="fn">SkelKit.select</span>(<span class="str">'#avatar'</span>).<span class="fn">reveal</span>();</div>
+  </div>
+
+  <!-- ═══════ SECTION 4 — CHAINABLE: Custom Colors ═══════ -->
+  <div class="section">
+    <h2 class="section-title">④ Custom Colors via Chaining</h2>
+    <p class="section-desc">
+      Use <span class="badge">.color(bg, shimmer)</span> in the chain, or <span class="badge">SkelKit.setColor()</span> globally.
+      <span class="badge badge-green">NEW</span>
+    </p>
+    <div class="color-grid" id="color-grid">
+      <div class="color-sample" id="color-indigo" style="background:#1e1b4b">
+        <h4>Indigo</h4>
+        <div id="ci-1" style="margin-bottom:10px"></div>
+        <div id="ci-2" style="margin-bottom:10px"></div>
+        <div id="ci-3"></div>
+      </div>
+      <div class="color-sample" id="color-emerald" style="background:#022c22">
+        <h4>Emerald</h4>
+        <div id="ce-1" style="margin-bottom:10px"></div>
+        <div id="ce-2" style="margin-bottom:10px"></div>
+        <div id="ce-3"></div>
+      </div>
+      <div class="color-sample" id="color-rose" style="background:#2a0a18">
+        <h4>Rose</h4>
+        <div id="cr-1" style="margin-bottom:10px"></div>
+        <div id="cr-2" style="margin-bottom:10px"></div>
+        <div id="cr-3"></div>
+      </div>
+      <div class="color-sample" id="color-amber" style="background:#1c1207">
+        <h4>Amber</h4>
+        <div id="ca-1" style="margin-bottom:10px"></div>
+        <div id="ca-2" style="margin-bottom:10px"></div>
+        <div id="ca-3"></div>
+      </div>
+    </div>
+    <div class="code-block"><span class="cmt">// Per-element color via chaining</span>
+<span class="fn">SkelKit.select</span>(<span class="str">'#bar'</span>).<span class="fn">size</span>(<span class="str">'100%'</span>, <span class="str">'14px'</span>).<span class="fn">color</span>(<span class="str">'#312e81'</span>, <span class="str">'#4338ca'</span>).<span class="fn">show</span>();
+
+<span class="cmt">// Or change ALL skeletons globally</span>
+<span class="fn">SkelKit.setColor</span>(<span class="str">'#312e81'</span>, <span class="str">'#4338ca'</span>);</div>
+  </div>
+
+  <!-- ═══════ SECTION 5 — JS MODE: SkelKit.generate() ═══════ -->
+  <div class="section">
+    <h2 class="section-title">⑤ Batch Mode — <code style="color:#a78bfa">SkelKit.generate()</code></h2>
+    <p class="section-desc">
+      Inject multiple skeleton shapes inside a container from a single call. Great for card layouts.
+    </p>
+    <div class="grid-3">
+      <div class="js-demo-box" id="gen-card-1"></div>
+      <div class="js-demo-box" id="gen-card-2"></div>
+      <div class="js-demo-box" id="gen-card-3"></div>
+    </div>
+    <div class="code-block"><span class="fn">SkelKit.generate</span>(<span class="str">'#container'</span>, [
+  { <span class="kw">type</span>: <span class="str">'rect'</span>, <span class="kw">width</span>: <span class="str">'100%'</span>, <span class="kw">height</span>: <span class="str">'120px'</span> },
+  { <span class="kw">type</span>: <span class="str">'rect'</span>, <span class="kw">width</span>: <span class="str">'70%'</span>,  <span class="kw">height</span>: <span class="str">'16px'</span> },
+  { <span class="kw">type</span>: <span class="str">'rect'</span>, <span class="kw">width</span>: <span class="str">'55%'</span>,  <span class="kw">height</span>: <span class="str">'12px'</span> },
+]);</div>
+  </div>
+
+  <!-- ═══════ SECTION 6 — JS MODE: SkelKit.auto() ═══════ -->
+  <div class="section">
+    <h2 class="section-title">⑥ Auto-Detect — <code style="color:#a78bfa">SkelKit.auto()</code></h2>
+    <p class="section-desc">
+      Give your elements full structural CSS (flex, width, border-radius) — SkelKit will read the DOM and automatically overlay a matching skeleton!
+      <span class="badge badge-green">NEW</span>
+    </p>
+    <div class="grid-3" style="align-items: center">
+      <div class="auto-demo-circle" id="auto-circle"></div>
+      <div class="auto-demo-box" id="auto-box-1" style="height: 60px;"></div>
+      <div class="auto-demo-box" id="auto-box-2" style="border-radius: 20px;"></div>
+    </div>
+    <div class="code-block"><span class="cmt">// Reads dimensions and CSS radii gracefully.</span>
+<span class="fn">SkelKit.auto</span>(<span class="str">'#circle'</span>, { <span class="kw">animation</span>: <span class="str">'wave'</span> });
+<span class="fn">SkelKit.auto</span>(<span class="str">'.boxes'</span>);</div>
+  </div>
+
+  <!-- ═══════ SECTION 7 — Animations (always visible) ═══════ -->
+  <div class="section">
+    <h2 class="section-title">⑦ Animation Types</h2>
+    <p class="section-desc">
+      <span class="badge">shimmer</span> ·
+      <span class="badge">pulse</span> ·
+      <span class="badge">wave</span> ·
+      <span class="badge">typing</span> (runs once)
+    </p>
+    <div class="anim-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+      <div class="anim-card">
+        <h3>Shimmer</h3>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="shimmer" id="anim-shimmer-1"></div>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="shimmer" id="anim-shimmer-2"></div>
+        <div class="anim-bar-short" data-skelkit="rect" data-skelkit-animation="shimmer" id="anim-shimmer-3"></div>
+      </div>
+      <div class="anim-card">
+        <h3>Pulse</h3>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="pulse" id="anim-pulse-1"></div>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="pulse" id="anim-pulse-2"></div>
+        <div class="anim-bar-short" data-skelkit="rect" data-skelkit-animation="pulse" id="anim-pulse-3"></div>
+      </div>
+      <div class="anim-card">
+        <h3>Wave</h3>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="wave" id="anim-wave-1"></div>
+        <div class="anim-bar" data-skelkit="rect" data-skelkit-animation="wave" id="anim-wave-2"></div>
+        <div class="anim-bar-short" data-skelkit="rect" data-skelkit-animation="wave" id="anim-wave-3"></div>
+      </div>
+      <div class="anim-card">
+        <h3>Typing <button onclick="location.reload()" style="background:transparent;border:1px solid #334155;color:#94a3b8;border-radius:4px;padding:2px 6px;cursor:pointer;font-size:0.7rem;margin-left:4px;">Replay</button></h3>
+        <div data-skelkit="text" data-skelkit-lines="3" data-skelkit-animation="typing"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════ SECTION 8 — Error & Offline States ═══════ -->
+  <div class="section">
+    <h2 class="section-title">⑧ Error & Offline Patterns</h2>
+    <p class="section-desc">
+      When data fails to load, beautifully transition from skeleton directly to an error or offline state.
+      <span class="badge badge-green">NEW</span>
+    </p>
+    <div class="grid-3">
+      <div class="card" id="state-404-container" style="padding:0;">
+        <div data-skelkit="rect" style="width:100%;height:300px;border-radius:14px;"></div>
+      </div>
+      <div class="card" id="state-offline-container" style="padding:0;">
+        <div data-skelkit="rect" data-skelkit-animation="wave" style="width:100%;height:300px;border-radius:14px;"></div>
+      </div>
+    </div>
+    <div class="code-block"><span class="cmt">// Fade out skeletons and show error views inline</span>
+<span class="fn">SkelKit</span>.<span class="fn">error404</span>(<span class="str">'#content'</span>);
+
+<span class="cmt">// Configure text, icon, and colors</span>
+<span class="fn">SkelKit</span>.<span class="fn">offline</span>(<span class="str">'#feed'</span>, {
+  <span class="kw">bg</span>: <span class="str">'#1e1b4b'</span>,
+  <span class="kw">textColor</span>: <span class="str">'#c7d2fe'</span>,
+  <span class="kw">iconColor</span>: <span class="str">'#6366f1'</span>,
+  <span class="kw">buttonBg</span>: <span class="str">'#4338ca'</span>,
+  <span class="kw">buttonTextColor</span>: <span class="str">'#ffffff'</span>
+});</div>
+  </div>
+
+</div>
+
+<!-- Include SkelKit -->
+<script src="../dist/skelkit.umd.js"></script>
+<script>
+  // ======================================================
+  //  JS SETUP — all using clean chainable API
+  // ======================================================
+  window.addEventListener('DOMContentLoaded', function () {
+
+    // ── Section 3: Chainable SkelKit.select() ──
+    SkelKit.select('#chain-avatar').circle('56px').shimmer().show();
+    SkelKit.select('#chain-name').size('140px', '16px').radius('4px').show();
+    SkelKit.select('#chain-role').size('90px', '12px').radius('4px').show();
+
+    SkelKit.select('#chain-avatar2').circle('56px').pulse().show();
+    SkelKit.select('#chain-name2').size('140px', '16px').radius('4px').pulse().show();
+    SkelKit.select('#chain-role2').size('90px', '12px').radius('4px').pulse().show();
+
+    SkelKit.select('#chain-avatar3').circle('56px').wave().show();
+    SkelKit.select('#chain-name3').size('140px', '16px').radius('4px').wave().show();
+    SkelKit.select('#chain-role3').size('90px', '12px').radius('4px').wave().show();
+
+    SkelKit.select('#chain-avatar4').circle('56px').typing().show();
+    SkelKit.select('#chain-name4').text(1).typing().show();
+    SkelKit.select('#chain-role4').text(1).typing().show();
+
+    // ── Section 4: Custom colors via chaining ──
+    SkelKit.select('#ci-1').size('100%', '14px').radius('4px').color('#312e81', '#4338ca').show();
+    SkelKit.select('#ci-2').size('100%', '14px').radius('4px').color('#312e81', '#4338ca').show();
+    SkelKit.select('#ci-3').size('65%',  '14px').radius('4px').color('#312e81', '#4338ca').show();
+
+    SkelKit.select('#ce-1').size('100%', '14px').radius('4px').color('#064e3b', '#059669').show();
+    SkelKit.select('#ce-2').size('100%', '14px').radius('4px').color('#064e3b', '#059669').show();
+    SkelKit.select('#ce-3').size('65%',  '14px').radius('4px').color('#064e3b', '#059669').show();
+
+    SkelKit.select('#cr-1').size('100%', '14px').radius('4px').color('#4c0519', '#e11d48').show();
+    SkelKit.select('#cr-2').size('100%', '14px').radius('4px').color('#4c0519', '#e11d48').show();
+    SkelKit.select('#cr-3').size('65%',  '14px').radius('4px').color('#4c0519', '#e11d48').show();
+
+    SkelKit.select('#ca-1').size('100%', '14px').radius('4px').color('#451a03', '#d97706').show();
+    SkelKit.select('#ca-2').size('100%', '14px').radius('4px').color('#451a03', '#d97706').show();
+    SkelKit.select('#ca-3').size('65%',  '14px').radius('4px').color('#451a03', '#d97706').show();
+
+    // ── Section 5: SkelKit.generate() for batch card shapes ──
+    var cardShape = [
+      { type: 'rect', width: '100%', height: '120px', radius: '8px', style: { marginBottom: '12px' } },
+      { type: 'rect', width: '70%',  height: '16px',  radius: '4px', style: { marginBottom: '8px' } },
+      { type: 'rect', width: '100%', height: '12px',  radius: '4px', style: { marginBottom: '6px' } },
+      { type: 'rect', width: '55%',  height: '12px',  radius: '4px' },
+    ];
+    SkelKit.generate('#gen-card-1', cardShape);
+    SkelKit.generate('#gen-card-2', cardShape);
+    SkelKit.generate('#gen-card-3', cardShape);
+
+    // ── Section 6: SkelKit.auto() ──
+    SkelKit.auto('#auto-circle', { animation: 'pulse' });
+    SkelKit.auto('#auto-box-1', { animation: 'shimmer', color: '#1e1b4b', shimmerColor: '#4338ca' });
+    SkelKit.auto('#auto-box-2', { animation: 'wave' });
+  });
+
+  // ======================================================
+  //  SIMULATED DATA
+  // ======================================================
+  var PROFILES = [
+    { name: 'Sarah Chen',   role: 'Product Designer',   avatar: 'https://i.pravatar.cc/112?img=1' },
+    { name: 'Alex Rivera',  role: 'Frontend Engineer',  avatar: 'https://i.pravatar.cc/112?img=3' },
+    { name: 'Jordan Lee',   role: 'UX Researcher',      avatar: 'https://i.pravatar.cc/112?img=5' },
+  ];
+  var CARDS = [
+    { title: 'Design Systems',   desc: 'Build consistent UIs faster with shared components and design tokens.', img: 'https://picsum.photos/seed/rl1/520/320', tag: 'Design' },
+    { title: 'Web Performance',  desc: 'Optimize load times with lazy loading, code splitting, and caching.',   img: 'https://picsum.photos/seed/rl2/520/320', tag: 'Engineering' },
+    { title: 'Accessibility',    desc: 'Make products usable for everyone with semantic HTML and ARIA.',         img: 'https://picsum.photos/seed/rl3/520/320', tag: 'A11y' },
+  ];
+
+  // ======================================================
+  //  SIMULATE LOAD
+  // ======================================================
+  function simulateLoad() {
+    var btn = document.getElementById('btn-load');
+    btn.disabled = true;
+    btn.textContent = '⏳ Loading…';
+
+    setTimeout(function () {
+
+      // 1) Profiles — replace HTML-mode skeleton cards with real content
+      var pg = document.getElementById('profiles-grid');
+      pg.innerHTML = '';
+      PROFILES.forEach(function (p) {
+        var el = document.createElement('div');
+        el.className = 'profile-card skelkit-reveal';
+        el.innerHTML =
+          '<img src="' + p.avatar + '" alt="' + p.name + '">' +
+          '<div class="profile-info"><h3>' + p.name + '</h3><p>' + p.role + '</p></div>';
+        pg.appendChild(el);
+      });
+
+      // 2) Content cards
+      var cg = document.getElementById('cards-grid');
+      cg.innerHTML = '';
+      CARDS.forEach(function (c) {
+        var el = document.createElement('div');
+        el.className = 'card real-card skelkit-reveal';
+        el.innerHTML =
+          '<img src="' + c.img + '" alt="' + c.title + '">' +
+          '<h3>' + c.title + '</h3><p>' + c.desc + '</p>' +
+          '<span class="tag">' + c.tag + '</span>';
+        cg.appendChild(el);
+      });
+
+      // 3) JS-mode chain sections — reveal via chaining
+      SkelKit.select('#chain-avatar').reveal();
+      SkelKit.select('#chain-name').reveal();
+      SkelKit.select('#chain-role').reveal();
+      SkelKit.select('#chain-avatar2').reveal();
+      SkelKit.select('#chain-name2').reveal();
+      SkelKit.select('#chain-role2').reveal();
+      SkelKit.select('#chain-avatar3').reveal();
+      SkelKit.select('#chain-name3').reveal();
+      SkelKit.select('#chain-role3').reveal();
+      SkelKit.select('#chain-avatar4').reveal();
+      SkelKit.select('#chain-name4').reveal();
+      SkelKit.select('#chain-role4').reveal();
+
+      // 4) Generate sections
+      SkelKit.reveal('#gen-card-1');
+      SkelKit.reveal('#gen-card-2');
+      SkelKit.reveal('#gen-card-3');
+
+      // 5) Auto sections
+      SkelKit.reveal('#auto-circle');
+      SkelKit.reveal('#auto-box-1');
+      SkelKit.reveal('#auto-box-2');
+
+      // 6) Update status
+      var dot = document.getElementById('status-dot');
+      var txt = document.getElementById('status-text');
+      dot.className = 'status-dot loaded';
+      txt.textContent = 'Content loaded!';
+      btn.textContent = '✓ Loaded';
+
+      // 7) State patterns (Errors)
+      SkelKit.error404('#state-404-container', { 
+        buttonText: 'Homepage', 
+        onAction: function() { alert('Going home!'); } 
+      });
+      SkelKit.offline('#state-offline-container', {
+        bg: '#1e1b4b',
+        textColor: '#c7d2fe',
+        iconColor: '#8b5cf6',
+        buttonBg: '#6366f1',
+        buttonTextColor: '#ffffff',
+        onAction: function() { simulateLoad(); }
+      });
+
+    }, 2500);
+  }
+</script>
+</body>
+</html>

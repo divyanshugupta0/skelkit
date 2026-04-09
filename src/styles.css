@@ -1,0 +1,308 @@
+/* ============================================
+   SKELKIT — Skeleton Loading Styles
+   ============================================ */
+
+/* --- CSS Custom Properties (Theming) --- */
+:root {
+  --skelkit-bg: #e2e8f0;
+  --skelkit-shimmer: #f8fafc;
+  --skelkit-radius: 6px;
+  --skelkit-speed: 1.8s;
+  --skelkit-line-height: 14px;
+  --skelkit-line-gap: 10px;
+  --skelkit-opacity: 1;
+}
+
+/* Dark theme */
+[data-skelkit-theme="dark"],
+.skelkit-dark {
+  --skelkit-bg: #2d3748;
+  --skelkit-shimmer: #4a5568;
+}
+
+/* --- Base Skeleton --- */
+.skelkit-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--skelkit-bg);
+  border-radius: var(--skelkit-radius);
+  opacity: var(--skelkit-opacity);
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+  cursor: default;
+  transition: opacity 0.4s ease;
+}
+
+/* Hide all children when skeleton is active */
+.skelkit-skeleton > * {
+  visibility: hidden !important;
+}
+
+/* Hide direct text nodes via text-indent trick */
+.skelkit-skeleton {
+  text-indent: -9999px;
+}
+
+/* --- Shimmer Animation (Default) --- */
+.skelkit-skeleton.skelkit-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.08) 20%,
+    rgba(255, 255, 255, 0.18) 40%,
+    rgba(255, 255, 255, 0.28) 50%,
+    rgba(255, 255, 255, 0.18) 60%,
+    rgba(255, 255, 255, 0.08) 80%,
+    transparent 100%
+  );
+  animation: skelkit-shimmer var(--skelkit-speed) infinite ease-in-out;
+}
+
+/* Light theme shimmer — stronger glare */
+:root:not(.skelkit-dark) .skelkit-skeleton.skelkit-shimmer::after,
+:not([data-skelkit-theme="dark"]) .skelkit-skeleton.skelkit-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.15) 20%,
+    rgba(255, 255, 255, 0.4) 40%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0.4) 60%,
+    rgba(255, 255, 255, 0.15) 80%,
+    transparent 100%
+  );
+}
+
+@keyframes skelkit-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* --- Pulse Animation --- */
+.skelkit-skeleton.skelkit-pulse {
+  animation: skelkit-pulse var(--skelkit-speed) infinite ease-in-out;
+}
+
+@keyframes skelkit-pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+/* --- Wave Animation --- */
+.skelkit-skeleton.skelkit-wave::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skelkit-shimmer) 50%,
+    transparent 100%
+  );
+  animation: skelkit-wave var(--skelkit-speed) infinite ease;
+}
+
+@keyframes skelkit-wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  60% {
+    transform: translateX(100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* --- Typing Animation (Runs once) --- */
+.skelkit-skeleton.skelkit-typing,
+.skelkit-text-line.skelkit-typing {
+  transform-origin: left;
+  animation: skelkit-typing var(--skelkit-speed) cubic-bezier(0.1, 0.7, 0.1, 1) forwards;
+}
+
+/* Typing effect for text lines is staggered */
+.skelkit-text-line.skelkit-typing:nth-child(2) { animation-delay: 0.15s; }
+.skelkit-text-line.skelkit-typing:nth-child(3) { animation-delay: 0.3s; }
+.skelkit-text-line.skelkit-typing:nth-child(4) { animation-delay: 0.45s; }
+.skelkit-text-line.skelkit-typing:nth-child(5) { animation-delay: 0.6s; }
+
+@keyframes skelkit-typing {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* --- Shape Variants --- */
+
+/* Circle (avatars) */
+.skelkit-skeleton.skelkit-circle {
+  border-radius: 50%;
+}
+
+/* Text lines container */
+.skelkit-text-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--skelkit-line-gap);
+}
+
+.skelkit-text-line {
+  height: var(--skelkit-line-height);
+  border-radius: 4px;
+  background: var(--skelkit-bg);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Last text line is shorter */
+.skelkit-text-line:last-child {
+  width: 65%;
+}
+
+/* Shimmer on text lines */
+.skelkit-text-line.skelkit-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: skelkit-shimmer var(--skelkit-speed) infinite ease-in-out;
+}
+
+.skelkit-text-line.skelkit-pulse {
+  animation: skelkit-pulse var(--skelkit-speed) infinite ease-in-out;
+}
+
+/* Stagger text line animations */
+.skelkit-text-line:nth-child(2) { animation-delay: 0.1s; }
+.skelkit-text-line:nth-child(2)::after { animation-delay: 0.1s; }
+.skelkit-text-line:nth-child(3) { animation-delay: 0.2s; }
+.skelkit-text-line:nth-child(3)::after { animation-delay: 0.2s; }
+.skelkit-text-line:nth-child(4) { animation-delay: 0.3s; }
+.skelkit-text-line:nth-child(4)::after { animation-delay: 0.3s; }
+.skelkit-text-line:nth-child(5) { animation-delay: 0.4s; }
+.skelkit-text-line:nth-child(5)::after { animation-delay: 0.4s; }
+
+/* --- Card preset --- */
+.skelkit-card-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.skelkit-card-image {
+  width: 100%;
+  height: 180px;
+  background: var(--skelkit-bg);
+  border-radius: var(--skelkit-radius);
+  position: relative;
+  overflow: hidden;
+}
+
+.skelkit-card-image.skelkit-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.4) 50%,
+    transparent 100%
+  );
+  animation: skelkit-shimmer var(--skelkit-speed) infinite ease-in-out;
+}
+
+/* --- Reveal animation --- */
+.skelkit-reveal {
+  animation: skelkit-fade-in 0.4s ease forwards;
+}
+
+@keyframes skelkit-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* --- State Views (Error 404 & Offline) --- */
+.skelkit-state-view {
+  display: flex !important;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px 20px;
+  text-align: center;
+  border-radius: var(--skelkit-radius);
+  background: var(--skelkit-bg);
+  color: inherit;
+  width: 100%;
+}
+
+.skelkit-state-icon {
+  font-size: 3.5rem;
+  font-weight: 800;
+  margin-bottom: 12px;
+  line-height: 1;
+  color: var(--skelkit-shimmer);
+}
+
+.skelkit-state-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: inherit;
+  opacity: 0.9;
+}
+
+.skelkit-state-desc {
+  font-size: 0.9rem;
+  margin-bottom: 20px;
+  max-width: 300px;
+  opacity: 0.7;
+  line-height: 1.5;
+}
+
+.skelkit-state-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  background: var(--skelkit-shimmer);
+  color: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.skelkit-state-btn:hover {
+  opacity: 0.8;
+}
